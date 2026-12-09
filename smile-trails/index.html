@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微笑山線集章地圖</title>
+<meta name="claude:search" content="新北微笑山線「大手小手集章散策」五大山系、22 處集章據點的整理表格與示意地圖。可依山系篩選、點地圖標記看據點、勾選已蓋章並開啟 Google 地圖導航。綠色森林風格的集章護照與旅遊地圖。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap">
+<style>
+/* VOICE: 親子散步、溫和友善，像一本森林集章護照
+   IDEA: 集章本內頁：方格紙底圖 + 各山系色塊 + 編號印章
+   PICTURE: 新北示意地圖，五大山系色暈與編號圓章，點擊連動表格
+   COLOUR and TYPE: 苔綠主色、方格米白底、印章朱紅強調；Noto Sans TC
+   LAYOUT: 標題列 → 地圖（大）＋ 篩選 → 據點表格（手機堆疊） */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf3,#141a14);--ink:light-dark(#1f2a1d,#e6eedf);--mute:light-dark(#5d6b58,#9fb09a);
+--grid:light-dark(#e7e6d6,#232c22);--card:light-dark(#fff,#1b231a);--line:light-dark(#dcdcc8,#2e3a2c);
+--moss:light-dark(#4d7a2f,#8fc46a);--stamp:#c23a2b;
+--c1:#6a8f3a;--c2:#3f7f8c;--c3:#a0742b;--c4:#3b5da8;--c5:#8c4f8f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:auto}
+header.band{padding-bottom:8px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance;color:var(--moss)}
+.sub{color:var(--mute);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.chip:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.map{position:relative;aspect-ratio:16/10;background:
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--card);
+ border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{cursor:pointer}.pin circle{transition:r .15s}
+.pin.dim{opacity:.18}.pin.on circle.c{stroke:var(--stamp);stroke-width:4}
+.pin text{font:700 13px "Noto Sans TC",sans-serif;fill:#fff;pointer-events:none}
+.lab{font:700 15px "Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.ref{font:13px "Noto Sans TC",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.wrap{position:relative}.tip{position:absolute;left:12px;bottom:12px;right:12px;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;box-shadow:0 6px 20px #0002}
+.tip:empty{display:none}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.stat{font-size:15px;margin:18px 0 6px}
+.stat b{color:var(--stamp);font-size:22px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}
+th{background:light-dark(#eef3e6,#202a1e);font-weight:600}
+tr.on td{background:light-dark(#fff4e8,#2b2418)}
+tr.hide{display:none}
+.no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px}
+.q{color:var(--stamp);font-size:13px;white-space:nowrap}
+td a{color:var(--moss);white-space:nowrap}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--stamp)}
+.sys{white-space:nowrap}
+footer{font-size:13px;color:var(--mute)}
+footer a{color:var(--moss)}
+@media(max-width:600px){.map{aspect-ratio:1/1}.tip{position:static;margin-top:8px;max-width:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line);padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.pin circle{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<h1>微笑山線・大手小手集章散策</h1>
+<p class="sub">五大山系、22 處集章據點＋5 枚山系紀念戳章。點地圖編號看據點，勾選記錄已蓋的章。</p>
+<div class="chips" id="chips"></div>
+<div class="wrap" id="map"><div class="map"><svg id="svg" aria-label="集章據點示意地圖"></svg></div><div class="tip" id="tip"></div></div>
+<p class="note">示意圖：位置為概略相對位置，不是精確比例地圖，實際導航請按表格中的「地圖」連結。標「待確認」者為圖片字小、地點尚未查證。</p>
+</header>
+<main class="band">
+<p class="stat">已蓋章 <b id="cnt">0</b> / 22</p>
+<table class="stack" id="tbl"><thead><tr><th>#</th><th>山系</th><th>據點名稱</th><th>區域</th><th>已蓋</th><th>導航</th></tr></thead><tbody></tbody></table>
+<h2 style="font-size:22px;margin:28px 0 8px">山系紀念戳章（地圖上的戳章圖示）</h2>
+<table class="stack"><thead><tr><th>戳章</th><th>圖上位置</th><th>說明</th></tr></thead><tbody id="mem"></tbody></table>
+</main>
+<footer class="band">資料來源：活動摺頁圖片、<a href="https://newtaipei.travel/zh-tw/news/detail/2454">新北市觀光旅遊網</a>、新聞報導（22 處據點、新增 10 處名單）。整理日期 2026-12-09。開放時間請出發前向各據點確認。</footer>
+<script>
+{
+const S={1:["大棟山系","樹林・鶯歌","var(--c1)"],2:["二格山系","新店・深坑・石碇","var(--c2)"],3:["天上山系","土城","var(--c3)"],4:["鳶山山系","三峽","var(--c4)"],5:["五分山群","平溪","var(--c5)"]};
+// [山系, 名稱, 區域, lat, lng, 待確認]
+const P=[
+[1,"心圓柑仔店","樹林區",24.985,121.405,1],
+[1,"許新旺陶瓷紀念博物館（新旺集瓷）","鶯歌區・尖山埔路",24.951,121.351,0],
+[1,"新北市美術館","鶯歌區",24.958,121.334,0],
+[1,"新北市立鶯歌陶瓷博物館","鶯歌區・文化路",24.952,121.346,0],
+[2,"巢穴思想沙龍 The Lair","新店區",24.968,121.540,1],
+[2,"Arc Cafe","深坑區",25.000,121.620,1],
+[2,"漫縵山房（石碇百年石頭屋）","石碇區",24.990,121.662,0],
+[2,"HA SOCK 襪子娃娃專賣店","深坑區",25.004,121.614,1],
+[2,"石碇達人所（石碇區觀光發展協會）","石碇區・石碇老街",24.992,121.656,0],
+[2,"白金花園酒店","新店區",24.975,121.535,1],
+[2,"福容大飯店 台北二館","深坑區",25.007,121.605,0],
+[2,"海灣假日酒店","新店區",24.958,121.548,1],
+[3,"天芳茶行","土城區",24.972,121.452,1],
+[3,"土城彈藥庫 劉老師自然教室","土城區",24.955,121.440,0],
+[3,"綠書店","土城區",24.980,121.445,1],
+[3,"集璦飯店","土城區",24.988,121.458,1],
+[4,"青出於藍染工坊（藍染遊客服務中心）","三峽區・老街周邊",24.934,121.372,0],
+[4,"三峽染工坊暨三峽藍染中心（三角湧文化協進會）","三峽區・老街周邊",24.937,121.368,0],
+[4,"新北市客家文化園區","三峽區・隆恩街",24.948,121.380,0],
+[4,"大板根森林溫泉酒店","三峽區・插角",24.862,121.392,0],
+[5,"十分遊客中心","平溪區・十分",25.048,121.776,0],
+[5,"覓石底咖啡（平溪天燈園）","平溪區",25.028,121.742,1]];
+const MEM=[["大棟山系紀念戳章","大棟山系欄右上方"],["二格山系紀念戳章","地圖最上方中央偏右"],["天上山系紀念戳章","天上山系欄下方"],["鳶山山系紀念戳章","地圖中央偏右"],["五分山群紀念戳章","五分山群欄左側"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="smiletrail-stamps-v1";let got={};try{got=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+let filt=0,sel=-1;
+const svg=document.getElementById("svg"),tip=document.getElementById("tip"),tb=document.querySelector("#tbl tbody");
+const gm=n=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("新北 "+n.replace(/（.*?）/g,""));
+document.getElementById("chips").innerHTML='<button class="chip" data-f="0" aria-pressed="true">全部</button>'+Object.entries(S).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="false"><i style="background:${v[2]}"></i>${v[0]}</button>`).join("");
+tb.innerHTML=P.map((p,i)=>`<tr data-i="${i}"><td><span class="no" style="background:${S[p[0]][2]}">${i+1}</span></td><td class="sys">${S[p[0]][0]}</td><td>${esc(p[1])}${p[5]?' <span class="q">待確認</span>':''}</td><td>${esc(p[2])}</td><td><input type="checkbox" aria-label="已蓋章：${esc(p[1])}" data-k="${i}"></td><td><a href="${gm(p[1])}" target="_blank" rel="noopener">地圖</a></td></tr>`).join("");
+document.getElementById("mem").innerHTML=MEM.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>摺頁標示的山系紀念章；實際放置地點圖上未寫明，請洽各山系據點</td></tr>`).join("");
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight,pad=Math.min(W,H)*.09;
+ const lo=[121.30,121.82],la=[24.84,25.08];
+ const x=g=>pad+(g-lo[0])/(lo[1]-lo[0])*(W-2*pad),y=a=>H-pad-(a-la[0])/(la[1]-la[0])*(H-2*pad);
+ const sm=W<520;
+ let o="";
+ for(const k in S){const pts=P.filter(p=>p[0]==k);const cx=pts.reduce((s,p)=>s+x(p[4]),0)/pts.length,cy=pts.reduce((s,p)=>s+y(p[3]),0)/pts.length;
+  const rx=Math.max(50,...pts.map(p=>Math.abs(x(p[4])-cx)+30)),ry=Math.max(40,...pts.map(p=>Math.abs(y(p[3])-cy)+30));
+  o+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${S[k][2]}" opacity="${filt&&filt!=k?.04:.14}"/>`;
+  if(!sm)o+=`<text class="lab" x="${k==4?cx-rx*.55:cx}" y="${k==4?cy+ry*.75:cy-ry-6}" text-anchor="${k==4?"end":"middle"}" fill="${S[k][2]}" opacity="${filt&&filt!=k?.3:1}">${S[k][0]}${sm?"":"・"+S[k][1]}</text>`;}
+ o+=`<circle cx="${x(121.517)}" cy="${y(25.046)}" r="5" fill="var(--mute)"/>${sm?"":`<text class="ref" x="${x(121.517)+8}" y="${y(25.046)+4}">台北車站（參考）</text>`}`;
+ o+=`<circle cx="${x(121.463)}" cy="${y(25.014)}" r="5" fill="var(--mute)"/>${sm?"":`<text class="ref" x="${x(121.463)-8}" y="${y(25.014)-6}" text-anchor="end">板橋（參考）</text>`}`;
+ const r=sm?11:13;
+ const T=P.map(p=>[x(p[4]),y(p[3])]),D=T.map(t=>[t[0],t[1]]),min=2*r+5;
+ for(let it=0;it<120;it++)for(let a=0;a<D.length;a++)for(let b=a+1;b<D.length;b++){let dx=D[b][0]-D[a][0],dy=D[b][1]-D[a][1],d=Math.hypot(dx,dy);if(d<min){if(d<.01){dx=Math.cos(a+b);dy=Math.sin(a+b);d=1}const m=(min-d)/2;D[a][0]-=dx/d*m;D[a][1]-=dy/d*m;D[b][0]+=dx/d*m;D[b][1]+=dy/d*m}}
+ o+=P.map((p,i)=>`<g class="pin${filt&&filt!=p[0]?" dim":""}${sel==i?" on":""}" data-i="${i}" tabindex="0" role="button" aria-label="${i+1} ${esc(p[1])}"><line x1="${T[i][0]}" y1="${T[i][1]}" x2="${D[i][0]}" y2="${D[i][1]}" stroke="${S[p[0]][2]}" stroke-width="1.5"/><circle cx="${T[i][0]}" cy="${T[i][1]}" r="2.5" fill="${S[p[0]][2]}"/><circle class="c" cx="${D[i][0]}" cy="${D[i][1]}" r="${sel==i?r+3:r}" fill="${S[p[0]][2]}" stroke="#fff" stroke-width="2"/>${got[i]?`<circle cx="${D[i][0]+r*.8}" cy="${D[i][1]-r*.8}" r="5" fill="var(--stamp)"/>`:""}<text x="${D[i][0]}" y="${D[i][1]+4.5}" text-anchor="middle">${i+1}</text></g>`).join("");
+ svg.innerHTML=o;}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+function pick(i,scroll){sel=i;const p=P[i];tip.innerHTML=`<b>${i+1}. ${esc(p[1])}</b><br>${S[p[0]][0]}・${esc(p[2])}${p[5]?' <span class="q">位置待確認</span>':''} ・ <a href="${gm(p[1])}" target="_blank" rel="noopener">Google 地圖</a>`;
+ document.querySelectorAll("#tbl tr.on").forEach(t=>t.classList.remove("on"));const tr=tb.querySelector(`tr[data-i="${i}"]`);tr.classList.add("on");if(scroll)tr.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});draw();}
+svg.addEventListener("click",e=>{const g=e.target.closest(".pin");if(g)pick(+g.dataset.i,true)});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".pin");if(g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();pick(+g.dataset.i,true)}});
+tb.addEventListener("click",e=>{if(e.target.closest("a,input"))return;const tr=e.target.closest("tr");if(tr){pick(+tr.dataset.i,false);document.getElementById("map").scrollIntoView({block:"nearest"})}});
+function cnt(){document.getElementById("cnt").textContent=Object.values(got).filter(Boolean).length}
+tb.querySelectorAll("input").forEach(c=>{c.checked=!!got[c.dataset.k];c.addEventListener("change",()=>{got[c.dataset.k]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}cnt();draw()})});cnt();
+document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filt=+b.dataset.f;
+ document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c==b));
+ tb.querySelectorAll("tr").forEach(t=>t.classList.toggle("hide",!!filt&&P[t.dataset.i][0]!=filt));draw()});
+}
+</script>
+</body>
+</html>
