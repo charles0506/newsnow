@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>微笑山線集章地圖</title>
-<meta name="claude:search" content="新北微笑山線「大手小手集章散策」五大山系、22 處集章據點的整理表格與示意地圖。可依山系篩選、點地圖標記看據點、勾選已蓋章並開啟 Google 地圖導航。綠色森林風格的集章護照與旅遊地圖。">
+<meta name="claude:search" content="新北微笑山線「大手小手集章散策」五大山系、22 處集章據點的地址、營業時間、電話整理表格與示意地圖。可依山系與星期篩選、點地圖標記看據點、勾選已蓋章並開啟 Google 地圖導航。綠色森林風格的集章護照與旅遊地圖。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap">
 <style>
 /* VOICE: 親子散步、溫和友善，像一本森林集章護照
@@ -50,7 +50,7 @@ th{background:light-dark(#eef3e6,#202a1e);font-weight:600}
 tr.on td{background:light-dark(#fff4e8,#2b2418)}
 tr.hide{display:none}
 .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px}
-.q{color:var(--stamp);font-size:13px;white-space:nowrap}
+.tel{white-space:nowrap}.hr{min-width:14em}.closed td{opacity:.35}.q{color:var(--stamp);font-size:13px;white-space:nowrap}
 td a{color:var(--moss);white-space:nowrap}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--stamp)}
 .sys{white-space:nowrap}
@@ -64,45 +64,24 @@ footer a{color:var(--moss)}
 <body>
 <header class="band">
 <h1>微笑山線・大手小手集章散策</h1>
-<p class="sub">五大山系、22 處集章據點＋5 枚山系紀念戳章。點地圖編號看據點，勾選記錄已蓋的章。</p>
+<p class="sub">五大山系、22 處集章據點＋5 枚山系紀念戳章。點地圖編號看據點，選星期看哪些據點有開，勾選記錄已蓋的章。</p>
 <div class="chips" id="chips"></div>
+<div class="chips" id="days" aria-label="依星期篩選"></div>
 <div class="wrap" id="map"><div class="map"><svg id="svg" aria-label="集章據點示意地圖"></svg></div><div class="tip" id="tip"></div></div>
-<p class="note">示意圖：位置為概略相對位置，不是精確比例地圖，實際導航請按「摺頁QR」（摺頁上 QR Code 解出的官方連結）或「搜尋」。標「待確認」者為圖片字小、地點尚未查證。</p>
+<p class="note">示意圖：位置依地址概略標示，不是精確比例地圖。點「週X可去」，當天休息的據點會變淡（博物館、客家園區另有每月第一個週一休）。實際導航請按「摺頁QR」（摺頁上 QR Code 解出的官方連結）或「搜尋」。</p>
 </header>
 <main class="band">
 <p class="stat">已蓋章 <b id="cnt">0</b> / 22</p>
-<table class="stack" id="tbl"><thead><tr><th>#</th><th>山系</th><th>據點名稱</th><th>區域</th><th>已蓋</th><th>導航</th></tr></thead><tbody></tbody></table>
+<table class="stack" id="tbl"><thead><tr><th>#</th><th>山系</th><th>據點名稱</th><th>地址</th><th>營業時間</th><th>電話</th><th>已蓋</th><th>導航</th></tr></thead><tbody></tbody></table>
 <h2 style="font-size:22px;margin:28px 0 8px">山系紀念戳章（地圖上的戳章圖示）</h2>
 <table class="stack"><thead><tr><th>戳章</th><th>圖上位置</th><th>說明</th></tr></thead><tbody id="mem"></tbody></table>
 </main>
-<footer class="band">資料來源：活動摺頁圖片、<a href="https://newtaipei.travel/zh-tw/news/detail/2454">新北市觀光旅遊網</a>、新聞報導（22 處據點、新增 10 處名單）。整理日期 2026-12-10。摺頁 QR Code 因圖片解析度不足，目前解出 6 個據點＋2 個官方帳號。蓋章需在據點開放時間內，出發前請確認營業時間。開放時間請出發前向各據點確認。</footer>
+<footer class="band">資料來源：活動摺頁圖片、<a href="https://newtaipei.travel/zh-tw/news/detail/2454">新北市觀光旅遊網</a>、新聞報導（22 處據點、新增 10 處名單）。營業時間查證日期 2026-12-10，來自官網、區公所與旅遊網站，部分為舊資料。摺頁 QR Code 因圖片解析度不足，目前解出 6 個據點＋2 個官方帳號。蓋章需在據點開放時間內，出發前請確認營業時間。開放時間請出發前向各據點確認。</footer>
 <script>
 {
-const S={1:["大棟山系","樹林・鶯歌","var(--c1)"],2:["二格山系","新店・深坑・石碇","var(--c2)"],3:["天上山系","土城","var(--c3)"],4:["鳶山山系","三峽","var(--c4)"],5:["五分山群","平溪","var(--c5)"]};
-// [山系, 名稱, 區域, lat, lng, 待確認]
-const P=[
-[1,"心圓柑仔店","樹林區",24.985,121.405,1],
-[1,"許新旺陶瓷紀念博物館（新旺集瓷）","鶯歌區・尖山埔路",24.951,121.351,0],
-[1,"新北市美術館","鶯歌區",24.958,121.334,0],
-[1,"新北市立鶯歌陶瓷博物館","鶯歌區・文化路",24.952,121.346,0],
-[2,"巢穴思想沙龍 The Lair","新店區",24.968,121.540,1],
-[2,"Arc Cafe","深坑區",25.000,121.620,1],
-[2,"漫縵山房（石碇百年石頭屋）","石碇區",24.990,121.662,0],
-[2,"HA SOCK 襪子娃娃專賣店","深坑區",25.004,121.614,1],
-[2,"石碇達人所（石碇區觀光發展協會）","石碇區・石碇老街",24.992,121.656,0],
-[2,"白金花園酒店","新店區",24.975,121.535,1],
-[2,"福容大飯店 台北二館","深坑區",25.007,121.605,0],
-[2,"海灣假日酒店","新店區",24.958,121.548,1],
-[3,"天芳茶行","土城區",24.972,121.452,1],
-[3,"土城彈藥庫 劉老師自然教室","土城區",24.955,121.440,0],
-[3,"綠書店","土城區",24.980,121.445,1],
-[3,"集璦飯店","土城區",24.988,121.458,1],
-[4,"青出於藍染工坊（藍染遊客服務中心）","三峽區・老街周邊",24.934,121.372,0],
-[4,"三峽染工坊暨三峽藍染中心（三角湧文化協進會）","三峽區・老街周邊",24.937,121.368,0],
-[4,"新北市客家文化園區","三峽區・隆恩街",24.948,121.380,0],
-[4,"大板根森林溫泉酒店","三峽區・插角",24.862,121.392,0],
-[5,"十分遊客中心","平溪區・十分",25.048,121.776,0],
-[5,"覓石底咖啡（平溪天燈園）","平溪區",25.028,121.742,1]];
+const S={1:["大棟山系","樹林・鶯歌","var(--c1)"],2:["二格山系","新店・深坑・石碇","var(--c2)"],3:["天上山系","土城・中和・永和・三峽","var(--c3)"],4:["鳶山山系","三峽","var(--c4)"],5:["五分山群","平溪","var(--c5)"]};
+// [山系, 名稱, 地址, lat, lng, 營業時間, 電話, 開放星期(0=日), 時間待確認]
+const P=[[1, "心圓柑仔店", "樹林區地政街15號（近山佳站）", 24.977, 121.398, "週二–日 11:00–20:00，週一休（另一來源：週一–五 11:00–19:00）", "0911-109-115", [0, 2, 3, 4, 5, 6], 1], [1, "許新旺陶瓷紀念博物館（新旺集瓷）", "鶯歌區尖山埔路81號", 24.951, 121.351, "週三 13:00–18:00；週四–日 10:00–18:00；週一、二休（官網 2025/1 公告）", "02-2678-9571", [0, 3, 4, 5, 6], 0], [1, "新北市美術館", "鶯歌區", 24.958, 121.334, "週二–五 10:00–17:30；週六、日 10:00–18:00；週一休", "", [0, 2, 3, 4, 5, 6], 0], [1, "新北市立鶯歌陶瓷博物館", "鶯歌區文化路200號", 24.952, 121.346, "平日 09:30–17:00；假日 09:30–18:00；每月第一個週一休（遇國定假日改隔日）、除夕與初一休", "", [0, 1, 2, 3, 4, 5, 6], 0], [2, "巢穴思想沙龍 The Lair", "新店區力行路40號", 24.975, 121.545, "週五–週一 14:00–23:00；週二–四休（來源不一，官方建議先用 IG 預約）", "", [0, 1, 5, 6], 1], [2, "Arc Cafe", "深坑區文山路二段126號", 24.998, 121.625, "週四、五 10:30–18:30；週六、日 10:30–19:00（另有一說只開週五–日）", "02-2662-3838", [0, 4, 5, 6], 1], [2, "漫縵山房（石碇百年石頭屋）", "石碇區石碇東街53號", 24.991, 121.658, "週三–日 09:00–17:00；週一、二休（石碇區公所）", "02-2663-1080", [0, 3, 4, 5, 6], 0], [2, "HA SOCK 襪子娃娃專賣店", "石碇區碇坪路一段136-1號", 24.986, 121.654, "週六、日 10:00–18:30；平日採預約制", "0931-277-380", [0, 6], 1], [2, "石碇達人所（石碇區觀光發展協會）", "石碇區石碇東街87號", 24.992, 121.657, "09:00–17:00，週一、二休（另有一說只開週六、日）", "0931-277-380", [0, 3, 4, 5, 6], 1], [2, "白金花園酒店", "新店區安興路77號", 24.958, 121.52, "飯店 24 小時櫃檯", "", [0, 1, 2, 3, 4, 5, 6], 0], [2, "福容大飯店 台北二館", "深坑區北深路三段236號", 25.005, 121.607, "飯店櫃檯（未查到明確時間，一般 24 小時）", "02-2662-0088", [0, 1, 2, 3, 4, 5, 6], 1], [2, "海灣假日酒店", "深坑區北深路三段265號", 25.004, 121.61, "飯店櫃檯（未查到明確時間，一般 24 小時）", "", [0, 1, 2, 3, 4, 5, 6], 1], [3, "天芳茶行", "三峽區成福路163號", 24.915, 121.395, "每日 08:30–22:00，全年無休（官網寫到 22:30）", "02-2672-6808", [0, 1, 2, 3, 4, 5, 6], 0], [3, "土城彈藥庫 劉老師自然教室", "土城區和平路111號", 24.975, 121.448, "預約制課程，常見時段 10:00–11:30、14:00–15:30，一定要先打電話", "0911-920-916", [0, 1, 2, 3, 4, 5, 6], 1], [3, "綠書店", "永和區中正路151巷8弄18號", 25.005, 121.515, "週三–日 13:00–20:00；週一、二休（舊資料）", "02-8942-2896", [0, 3, 4, 5, 6], 1], [3, "集璦飯店", "中和區中正路776號", 25.0, 121.483, "飯店櫃檯（未查到明確時間，一般 24 小時）", "", [0, 1, 2, 3, 4, 5, 6], 1], [4, "青出於藍染工坊（藍染遊客服務中心）", "三峽區仁愛街47號", 24.936, 121.371, "週一、三–五 10:00–17:00；週六、日 10:00–18:00；週二休", "02-8674-3601", [0, 1, 3, 4, 5, 6], 0], [4, "三峽染工坊暨三峽藍染中心（三角湧文化協進會）", "三峽區中山路20巷3號", 24.934, 121.368, "週二–日 10:00–17:00（12:00–13:00 午休）；週一休", "02-8671-3108", [0, 2, 3, 4, 5, 6], 0], [4, "新北市客家文化園區", "三峽區隆恩街239號", 24.948, 121.38, "平日 09:00–17:00；假日 09:00–18:00；每月第一個週一、除夕、初一、選舉日休", "02-2672-9996", [0, 1, 2, 3, 4, 5, 6], 0], [4, "大板根森林溫泉酒店", "三峽區插角里插角79號", 24.862, 121.392, "森林園區 08:00–17:00；溫泉 08:00–23:00；飯店櫃檯", "02-2674-9228", [0, 1, 2, 3, 4, 5, 6], 0], [5, "十分遊客中心", "平溪區南山坪136號", 25.046, 121.778, "每日 08:00–18:00；除夕只開上午", "02-2495-8409", [0, 1, 2, 3, 4, 5, 6], 0], [5, "覓石底咖啡（平溪天燈園）", "平溪區石底里公園街16號", 25.024, 121.725, "只開週六、日 13:00–18:30", "0933-816-618", [0, 6], 1]];
 const QR={3:"https://maps.app.goo.gl/6Dexh8KsgJNmPTZf7?g_st=ic",16:"https://maps.app.goo.gl/rdZbdhUK5LMKmYBa6",17:"https://maps.app.goo.gl/jfq7BaSTor2A5ZRw7",18:"https://share.google/8KuGetsjlAKqcLgRD",19:"https://share.google/Jwhdj8V30GJjPZvXx",20:"https://share.google/qOAZt1bxBnBZtIoHl"};
 const MEM=[["大棟山系紀念戳章","大棟山系欄右上方"],["二格山系紀念戳章","地圖最上方中央偏右"],["天上山系紀念戳章","天上山系欄下方"],["鳶山山系紀念戳章","地圖中央偏右"],["五分山群紀念戳章","五分山群欄左側"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -111,7 +90,7 @@ let filt=0,sel=-1;
 const svg=document.getElementById("svg"),tip=document.getElementById("tip"),tb=document.querySelector("#tbl tbody");
 const gm=n=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("新北 "+n.replace(/（.*?）/g,""));
 document.getElementById("chips").innerHTML='<button class="chip" data-f="0" aria-pressed="true">全部</button>'+Object.entries(S).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="false"><i style="background:${v[2]}"></i>${v[0]}</button>`).join("");
-tb.innerHTML=P.map((p,i)=>`<tr data-i="${i}"><td><span class="no" style="background:${S[p[0]][2]}">${i+1}</span></td><td class="sys">${S[p[0]][0]}</td><td>${esc(p[1])}${p[5]?' <span class="q">待確認</span>':''}</td><td>${esc(p[2])}</td><td><input type="checkbox" aria-label="已蓋章：${esc(p[1])}" data-k="${i}"></td><td>${QR[i]?`<a href="${QR[i]}" target="_blank" rel="noopener">摺頁QR</a> · `:""}<a href="${gm(p[1])}" target="_blank" rel="noopener">搜尋</a></td></tr>`).join("");
+tb.innerHTML=P.map((p,i)=>`<tr data-i="${i}"><td><span class="no" style="background:${S[p[0]][2]}">${i+1}</span></td><td class="sys">${S[p[0]][0]}</td><td>${esc(p[1])}</td><td>${esc(p[2])}</td><td class="hr">${esc(p[5])}${p[8]?' <span class="q">來源不一，先電話確認</span>':''}</td><td class="tel">${esc(p[6])}</td><td><input type="checkbox" aria-label="已蓋章：${esc(p[1])}" data-k="${i}"></td><td>${QR[i]?`<a href="${QR[i]}" target="_blank" rel="noopener">摺頁QR</a> · `:""}<a href="${gm(p[1])}" target="_blank" rel="noopener">搜尋</a></td></tr>`).join("");
 document.getElementById("mem").innerHTML=MEM.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>摺頁標示的山系紀念章；實際放置地點圖上未寫明，請洽各山系據點</td></tr>`).join("");
 function draw(){
  const W=svg.clientWidth,H=svg.clientHeight,pad=Math.min(W,H)*.09;
@@ -123,15 +102,18 @@ function draw(){
   const rx=Math.max(50,...pts.map(p=>Math.abs(x(p[4])-cx)+30)),ry=Math.max(40,...pts.map(p=>Math.abs(y(p[3])-cy)+30));
   o+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${S[k][2]}" opacity="${filt&&filt!=k?.04:.14}"/>`;
   if(!sm)o+=`<text class="lab" x="${k==4?cx-rx*.55:cx}" y="${k==4?cy+ry*.75:cy-ry-6}" text-anchor="${k==4?"end":"middle"}" fill="${S[k][2]}" opacity="${filt&&filt!=k?.3:1}">${S[k][0]}${sm?"":"・"+S[k][1]}</text>`;}
- o+=`<circle cx="${x(121.517)}" cy="${y(25.046)}" r="5" fill="var(--mute)"/>${sm?"":`<text class="ref" x="${x(121.517)+8}" y="${y(25.046)+4}">台北車站（參考）</text>`}`;
+ o+=`<circle cx="${x(121.517)}" cy="${y(25.046)}" r="5" fill="var(--mute)"/>${sm?"":`<text class="ref" x="${x(121.517)+8}" y="${y(25.046)+18}">台北車站（參考）</text>`}`;
  o+=`<circle cx="${x(121.463)}" cy="${y(25.014)}" r="5" fill="var(--mute)"/>${sm?"":`<text class="ref" x="${x(121.463)-8}" y="${y(25.014)-6}" text-anchor="end">板橋（參考）</text>`}`;
  const r=sm?11:13;
  const T=P.map(p=>[x(p[4]),y(p[3])]),D=T.map(t=>[t[0],t[1]]),min=2*r+5;
  for(let it=0;it<120;it++)for(let a=0;a<D.length;a++)for(let b=a+1;b<D.length;b++){let dx=D[b][0]-D[a][0],dy=D[b][1]-D[a][1],d=Math.hypot(dx,dy);if(d<min){if(d<.01){dx=Math.cos(a+b);dy=Math.sin(a+b);d=1}const m=(min-d)/2;D[a][0]-=dx/d*m;D[a][1]-=dy/d*m;D[b][0]+=dx/d*m;D[b][1]+=dy/d*m}}
- o+=P.map((p,i)=>`<g class="pin${filt&&filt!=p[0]?" dim":""}${sel==i?" on":""}" data-i="${i}" tabindex="0" role="button" aria-label="${i+1} ${esc(p[1])}"><line x1="${T[i][0]}" y1="${T[i][1]}" x2="${D[i][0]}" y2="${D[i][1]}" stroke="${S[p[0]][2]}" stroke-width="1.5"/><circle cx="${T[i][0]}" cy="${T[i][1]}" r="2.5" fill="${S[p[0]][2]}"/><circle class="c" cx="${D[i][0]}" cy="${D[i][1]}" r="${sel==i?r+3:r}" fill="${S[p[0]][2]}" stroke="#fff" stroke-width="2"/>${got[i]?`<circle cx="${D[i][0]+r*.8}" cy="${D[i][1]-r*.8}" r="5" fill="var(--stamp)"/>`:""}<text x="${D[i][0]}" y="${D[i][1]+4.5}" text-anchor="middle">${i+1}</text></g>`).join("");
+ o+=P.map((p,i)=>`<g class="pin${(filt&&filt!=p[0])||(day>=0&&!p[7].includes(day))?" dim":""}${sel==i?" on":""}" data-i="${i}" tabindex="0" role="button" aria-label="${i+1} ${esc(p[1])}"><line x1="${T[i][0]}" y1="${T[i][1]}" x2="${D[i][0]}" y2="${D[i][1]}" stroke="${S[p[0]][2]}" stroke-width="1.5"/><circle cx="${T[i][0]}" cy="${T[i][1]}" r="2.5" fill="${S[p[0]][2]}"/><circle class="c" cx="${D[i][0]}" cy="${D[i][1]}" r="${sel==i?r+3:r}" fill="${S[p[0]][2]}" stroke="#fff" stroke-width="2"/>${got[i]?`<circle cx="${D[i][0]+r*.8}" cy="${D[i][1]-r*.8}" r="5" fill="var(--stamp)"/>`:""}<text x="${D[i][0]}" y="${D[i][1]+4.5}" text-anchor="middle">${i+1}</text></g>`).join("");
  svg.innerHTML=o;}
+const DN=["日","一","二","三","四","五","六"];let day=-1;
+const dz=document.getElementById("days");dz.innerHTML='<button class="chip" data-d="-1" aria-pressed="true">不分星期</button>'+DN.map((d,i)=>`<button class="chip" data-d="${i}" aria-pressed="false">週${d}可去</button>`).join("");
+dz.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;day=+b.dataset.d;dz.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c==b));tb.querySelectorAll("tr").forEach(t=>t.classList.toggle("closed",day>=0&&!P[t.dataset.i][7].includes(day)));draw()});
 const ro=new ResizeObserver(draw);ro.observe(svg);
-function pick(i,scroll){sel=i;const p=P[i];tip.innerHTML=`<b>${i+1}. ${esc(p[1])}</b><br>${S[p[0]][0]}・${esc(p[2])}${p[5]?' <span class="q">位置待確認</span>':''} ・ ${QR[i]?`<a href="${QR[i]}" target="_blank" rel="noopener">摺頁QR導航</a> · `:""}<a href="${gm(p[1])}" target="_blank" rel="noopener">Google 搜尋</a>`;
+function pick(i,scroll){sel=i;const p=P[i];tip.innerHTML=`<b>${i+1}. ${esc(p[1])}</b><br>${S[p[0]][0]}・${esc(p[2])}<br>${esc(p[5])} ・ ${QR[i]?`<a href="${QR[i]}" target="_blank" rel="noopener">摺頁QR導航</a> · `:""}<a href="${gm(p[1])}" target="_blank" rel="noopener">Google 搜尋</a>`;
  document.querySelectorAll("#tbl tr.on").forEach(t=>t.classList.remove("on"));const tr=tb.querySelector(`tr[data-i="${i}"]`);tr.classList.add("on");if(scroll)tr.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});draw();}
 svg.addEventListener("click",e=>{const g=e.target.closest(".pin");if(g)pick(+g.dataset.i,true)});
 svg.addEventListener("keydown",e=>{const g=e.target.closest(".pin");if(g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();pick(+g.dataset.i,true)}});
