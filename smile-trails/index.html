@@ -67,7 +67,7 @@ footer a{color:var(--moss)}
 <p class="sub">五大山系、22 處集章據點＋5 枚山系紀念戳章。點地圖編號看據點，勾選記錄已蓋的章。</p>
 <div class="chips" id="chips"></div>
 <div class="wrap" id="map"><div class="map"><svg id="svg" aria-label="集章據點示意地圖"></svg></div><div class="tip" id="tip"></div></div>
-<p class="note">示意圖：位置為概略相對位置，不是精確比例地圖，實際導航請按表格中的「地圖」連結。標「待確認」者為圖片字小、地點尚未查證。</p>
+<p class="note">示意圖：位置為概略相對位置，不是精確比例地圖，實際導航請按「摺頁QR」（摺頁上 QR Code 解出的官方連結）或「搜尋」。標「待確認」者為圖片字小、地點尚未查證。</p>
 </header>
 <main class="band">
 <p class="stat">已蓋章 <b id="cnt">0</b> / 22</p>
@@ -75,7 +75,7 @@ footer a{color:var(--moss)}
 <h2 style="font-size:22px;margin:28px 0 8px">山系紀念戳章（地圖上的戳章圖示）</h2>
 <table class="stack"><thead><tr><th>戳章</th><th>圖上位置</th><th>說明</th></tr></thead><tbody id="mem"></tbody></table>
 </main>
-<footer class="band">資料來源：活動摺頁圖片、<a href="https://newtaipei.travel/zh-tw/news/detail/2454">新北市觀光旅遊網</a>、新聞報導（22 處據點、新增 10 處名單）。整理日期 2026-12-09。開放時間請出發前向各據點確認。</footer>
+<footer class="band">資料來源：活動摺頁圖片、<a href="https://newtaipei.travel/zh-tw/news/detail/2454">新北市觀光旅遊網</a>、新聞報導（22 處據點、新增 10 處名單）。整理日期 2026-12-10。摺頁 QR Code 因圖片解析度不足，目前解出 6 個據點＋2 個官方帳號。蓋章需在據點開放時間內，出發前請確認營業時間。開放時間請出發前向各據點確認。</footer>
 <script>
 {
 const S={1:["大棟山系","樹林・鶯歌","var(--c1)"],2:["二格山系","新店・深坑・石碇","var(--c2)"],3:["天上山系","土城","var(--c3)"],4:["鳶山山系","三峽","var(--c4)"],5:["五分山群","平溪","var(--c5)"]};
@@ -103,6 +103,7 @@ const P=[
 [4,"大板根森林溫泉酒店","三峽區・插角",24.862,121.392,0],
 [5,"十分遊客中心","平溪區・十分",25.048,121.776,0],
 [5,"覓石底咖啡（平溪天燈園）","平溪區",25.028,121.742,1]];
+const QR={3:"https://maps.app.goo.gl/6Dexh8KsgJNmPTZf7?g_st=ic",16:"https://maps.app.goo.gl/rdZbdhUK5LMKmYBa6",17:"https://maps.app.goo.gl/jfq7BaSTor2A5ZRw7",18:"https://share.google/8KuGetsjlAKqcLgRD",19:"https://share.google/Jwhdj8V30GJjPZvXx",20:"https://share.google/qOAZt1bxBnBZtIoHl"};
 const MEM=[["大棟山系紀念戳章","大棟山系欄右上方"],["二格山系紀念戳章","地圖最上方中央偏右"],["天上山系紀念戳章","天上山系欄下方"],["鳶山山系紀念戳章","地圖中央偏右"],["五分山群紀念戳章","五分山群欄左側"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="smiletrail-stamps-v1";let got={};try{got=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
@@ -110,7 +111,7 @@ let filt=0,sel=-1;
 const svg=document.getElementById("svg"),tip=document.getElementById("tip"),tb=document.querySelector("#tbl tbody");
 const gm=n=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("新北 "+n.replace(/（.*?）/g,""));
 document.getElementById("chips").innerHTML='<button class="chip" data-f="0" aria-pressed="true">全部</button>'+Object.entries(S).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="false"><i style="background:${v[2]}"></i>${v[0]}</button>`).join("");
-tb.innerHTML=P.map((p,i)=>`<tr data-i="${i}"><td><span class="no" style="background:${S[p[0]][2]}">${i+1}</span></td><td class="sys">${S[p[0]][0]}</td><td>${esc(p[1])}${p[5]?' <span class="q">待確認</span>':''}</td><td>${esc(p[2])}</td><td><input type="checkbox" aria-label="已蓋章：${esc(p[1])}" data-k="${i}"></td><td><a href="${gm(p[1])}" target="_blank" rel="noopener">地圖</a></td></tr>`).join("");
+tb.innerHTML=P.map((p,i)=>`<tr data-i="${i}"><td><span class="no" style="background:${S[p[0]][2]}">${i+1}</span></td><td class="sys">${S[p[0]][0]}</td><td>${esc(p[1])}${p[5]?' <span class="q">待確認</span>':''}</td><td>${esc(p[2])}</td><td><input type="checkbox" aria-label="已蓋章：${esc(p[1])}" data-k="${i}"></td><td>${QR[i]?`<a href="${QR[i]}" target="_blank" rel="noopener">摺頁QR</a> · `:""}<a href="${gm(p[1])}" target="_blank" rel="noopener">搜尋</a></td></tr>`).join("");
 document.getElementById("mem").innerHTML=MEM.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>摺頁標示的山系紀念章；實際放置地點圖上未寫明，請洽各山系據點</td></tr>`).join("");
 function draw(){
  const W=svg.clientWidth,H=svg.clientHeight,pad=Math.min(W,H)*.09;
@@ -130,7 +131,7 @@ function draw(){
  o+=P.map((p,i)=>`<g class="pin${filt&&filt!=p[0]?" dim":""}${sel==i?" on":""}" data-i="${i}" tabindex="0" role="button" aria-label="${i+1} ${esc(p[1])}"><line x1="${T[i][0]}" y1="${T[i][1]}" x2="${D[i][0]}" y2="${D[i][1]}" stroke="${S[p[0]][2]}" stroke-width="1.5"/><circle cx="${T[i][0]}" cy="${T[i][1]}" r="2.5" fill="${S[p[0]][2]}"/><circle class="c" cx="${D[i][0]}" cy="${D[i][1]}" r="${sel==i?r+3:r}" fill="${S[p[0]][2]}" stroke="#fff" stroke-width="2"/>${got[i]?`<circle cx="${D[i][0]+r*.8}" cy="${D[i][1]-r*.8}" r="5" fill="var(--stamp)"/>`:""}<text x="${D[i][0]}" y="${D[i][1]+4.5}" text-anchor="middle">${i+1}</text></g>`).join("");
  svg.innerHTML=o;}
 const ro=new ResizeObserver(draw);ro.observe(svg);
-function pick(i,scroll){sel=i;const p=P[i];tip.innerHTML=`<b>${i+1}. ${esc(p[1])}</b><br>${S[p[0]][0]}・${esc(p[2])}${p[5]?' <span class="q">位置待確認</span>':''} ・ <a href="${gm(p[1])}" target="_blank" rel="noopener">Google 地圖</a>`;
+function pick(i,scroll){sel=i;const p=P[i];tip.innerHTML=`<b>${i+1}. ${esc(p[1])}</b><br>${S[p[0]][0]}・${esc(p[2])}${p[5]?' <span class="q">位置待確認</span>':''} ・ ${QR[i]?`<a href="${QR[i]}" target="_blank" rel="noopener">摺頁QR導航</a> · `:""}<a href="${gm(p[1])}" target="_blank" rel="noopener">Google 搜尋</a>`;
  document.querySelectorAll("#tbl tr.on").forEach(t=>t.classList.remove("on"));const tr=tb.querySelector(`tr[data-i="${i}"]`);tr.classList.add("on");if(scroll)tr.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});draw();}
 svg.addEventListener("click",e=>{const g=e.target.closest(".pin");if(g)pick(+g.dataset.i,true)});
 svg.addEventListener("keydown",e=>{const g=e.target.closest(".pin");if(g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();pick(+g.dataset.i,true)}});
